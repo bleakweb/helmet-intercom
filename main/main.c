@@ -108,6 +108,11 @@ void bt_init(void* pvparameter){
         ESP_LOGI("GAP", "handle: %d", param->acl_conn_cmpl_stat.handle);
         break;
 
+    case ESP_BT_GAP_ENC_CHG_EVT:
+        ESP_LOGI("GAP", "encryption mode change happened: %d ", param->enc_chg.enc_mode);
+        break;
+
+
     default:
         ESP_LOGI("GAP", "event happened: %d", event);
         break;
@@ -119,23 +124,42 @@ void discoverable_init(void* pvparameter){
     esp_bt_connection_mode_t connection_mode = ESP_BT_CONNECTABLE;
     esp_bt_discovery_mode_t discoverable_mode =  ESP_BT_GENERAL_DISCOVERABLE;
 
-        ret = esp_bt_gap_register_callback(gap_cb);
-    if(ret != ESP_OK)
+    ret = esp_bt_gap_register_callback(gap_cb);
+    if(ret != ESP_OK){
         ESP_LOGI("GAP", "register failed: %s", esp_err_to_name(ret));
-
-    
+    }
 
     const char *name = "HELMET_INTERCOM";
     esp_bt_gap_set_device_name(name);
 
     ret = esp_bt_gap_set_scan_mode(connection_mode, discoverable_mode);
-    if(ret != ESP_OK)
+    if(ret != ESP_OK){
         ESP_LOGI("SCAN MODE", "%s scan failed, error: %s\n" , __func__, esp_err_to_name(ret));
+    }
 
 
 }
 
+static void hf_client_cb(esp_hf_client_cb_event_t event, esp_hf_client_cb_param_t *param)
+{   
+    switch (event)
+    {
+        default: 
+            ESP_LOGI("HF", "hf event: %d", event);
 
+
+    }
+
+}
+
+
+void hf_profile_init(void* pvparameter){
+    esp_err_t ret;
+    ret = esp_hf_client_register_callback(hf_client_cb);
+    if(ret != ESP_OK){
+        ESP_LOGI("HF", "HF profile init failed: %s", esp_err_to_name(ret));
+    }
+}
 
 
 
@@ -146,6 +170,7 @@ void app_main(void)
 {
     bt_init(NULL);
     discoverable_init(NULL);
+    hf_profile_init(NULL);
     printf("END OF PROGRAM!\n");
    
     vTaskDelay(pdMS_TO_TICKS(3000));
